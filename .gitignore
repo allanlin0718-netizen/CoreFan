@@ -1,0 +1,6 @@
+/Studio/bin/
+/Studio/obj/
+/Studio/*_wpftmp.csproj
+/dist/
+/Checks/bin/
+/Checks/obj/
