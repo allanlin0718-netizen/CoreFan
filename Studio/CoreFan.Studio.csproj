@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <SelfContained>false</SelfContained>
+    <ApplicationIcon>../CoreFan.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>AxisStudio</RootNamespace>
+    <Nullable>enable</Nullable>
+    <PublishDir>$(MSBuildProjectDirectory)/../dist/</PublishDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Keep the Windows hardware, recording and configuration services in the shipped assembly. -->
+    <Reference Include="../*.dll" Exclude="../*MonoPosixHelper.dll" />
+    <Content Include="../*MonoPosixHelper.dll" Link="%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="NameDesktopLauncher" AfterTargets="Publish">
+    <Move SourceFiles="$(PublishDir)$(AssemblyName).exe" DestinationFiles="$(PublishDir)CoreFan.exe" />
+  </Target>
+</Project>
