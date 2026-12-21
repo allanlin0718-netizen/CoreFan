@@ -1,53 +1,55 @@
-# CoreFan · 轻量硬件监控与风扇调速
+# CoreFan · 轻量硬件监控、游戏录屏与风扇调速中心
 
-## AXIS 界面版
+替代华硕奥创中心（Armoury Crate）与臃肿游戏覆盖层的极简原生桌面工具（`.NET 8 WPF`，总大小仅约 `6.6 MB`，无常驻垃圾服务、零游戏内 DLL 注入）。
 
-新版入口是 **dist/CoreFan.exe**。请完整解压发布包，保留同目录的 DLL 和 JSON。需要 Windows x64 和 .NET 8 桌面运行时。程序沿用原版的管理员权限请求、单实例限制和本地配置。切换版本前请先从托盘退出。
+## 核心功能
 
-- 「硬件监控」在 CPU、GPU、内存和帧率之间切换，显示最近 60 个采样点及统计值。底部显示温度、内存占用与所选通道转速。传感器缺失时显示空值。
-- 「风扇控制」保留六种散热模式与恢复 BIOS 操作。选择「自定义」会直接进入通道编辑页。仅可监控的通道无法启用软件调速。
-- 「屏幕录制」集中显示录制选项、保存目录和最近录像，仍支持 Alt + F9。悬浮条、开机启动和最小化到托盘位于「软件设置」。
-- 原版独立播放器和悬浮条保留原有外观。新版主界面参考 AXIS 的侧栏、分段选择、浅灰配色和实时图表。
+- **无边框一体化双主题界面**
+  - 原生 `WindowChrome` 无边框设计，内置清淡低饱和的 **🌙 夜间模式 / ☀ 白天模式** 一键毫秒级切换。
+- **全维度实时硬件监控**
+  - **CPU 卡**：CPU 温度、频率、功耗、占用率与 60 秒实时趋势图，下方集成**主板温度**与 **NVMe / SATA 硬盘 SMART 温度**（低开销缓存轮询，悬停可看各盘明细）。
+  - **GPU 卡**：GPU 核心温度、核心频率、功耗、热点温度（Hot Spot）、占用率与趋势图，下方按**先显存（VRAM）、后内存（RAM）**展示实时频率与容量进度。
+  - **零注入实时帧率（FPS）**：基于 Windows 内核 `ETW (Event Tracing for Windows)` 统计前台屏幕帧率与 `1% Low` 帧，不向游戏进程注入任何 DLL，零封号风险、零掉帧。
+- **迷你桌面悬浮条（HUD）**
+  - 打开主界面时可自由拖拽摆放位置；收起主界面到托盘后自动变为**鼠标穿透模式**。
+  - 背景板支持 `0%（全透明）~ 95%` 独立不透明度调节，文字采用独立单层原生矢量渲染（100% 实色、无阴影重影），支持按需开关 `FPS / CPU / GPU / RAM` 指标。
+- **NVENC 硬件游戏录屏 + 三音轨封装 + 内置播放器**
+  - 支持全局热键 `Alt + F9` 一键开停录屏，可选 `2K (2560×1440)` / `1080p` / `原生 4K` 与 `60 / 30 FPS`，直接调用显卡独立 NVENC 编码芯片。
+  - **三音轨实时写入**：同时勾选「系统/游戏声音」与「麦克风」时，单次实时封装标准 `.mp4`（无临时文件、停止即秒存）：
+    - `音轨 1`：系统 + 麦克风合音（默认播放音轨，任何播放器直接点开即有完整声音）
+    - `音轨 2`：纯电脑 / 游戏声音
+    - `音轨 3`：纯麦克风人声（拖入剪映 / PR / 达芬奇可独立拆轨调音或降噪）
+  - **自适应剪影画廊与内置播放器**：主界面自动按 `16:9` 比例动态缩放展示最近录像缩略图、时长与体积；点击剪影即可在**内置硬件加速播放器**中直接回放（支持进度拖拽、`空格` 暂停、`←/→` 快进快退、`0.5x~2.0x` 倍速、`F11`/双击全屏）。
+- **可折叠风扇调速面板**
+  - 底部独立收纳「风扇调速」栏，预设（`默认自动 | 静音 | 平衡 | 性能 | 全速 | 自定义`）支持一键切换，曲线面板平时可折叠隐藏。
+  - 同时支持主板 PWM 风扇（基于 `PawnIO`）与 NVIDIA 显卡风扇（基于官方 `NVAPI`，支持单独取消勾选「允许软件调速」以保留显卡原厂 `VBIOS 自动` 低温 0 转停转）。
+  - **退出安全保护**：程序退出或系统关机时自动将所有接管风扇恢复为硬件默认自动控制。
 
-### 构建和检查
+## 目录结构
 
-上游提交 `5d2a8eb` 发布的是编译后的 Windows 应用。Studio 目录包含从该版本整理的窗口事件代码、新的 WPF 布局、主题和图表。主程序引用根目录的 `CoreFan.dll` 和配套库，继续使用原版监控、风扇、录屏和配置服务。请保留这些构建输入，根目录的 `CoreFan.exe` 仍可启动原版。
+- **根目录（`./`）**：已编译好的 Windows x64 可直接运行程序（双击 `CoreFan.exe` 即可运行，需 Windows 10/11 x64 与 `.NET 8 Desktop Runtime`）。
+- **`src/`**：完整的 C# `.NET 8 WPF` 源代码项目（`src/CoreFan.csproj`）。
+- **`scripts/`**：华硕奥创中心（Armoury Crate）卸载残余深度清理脚本。
 
-在项目根目录使用 .NET 8 SDK 执行以下命令。
+## 运行与构建
 
-```sh
-dotnet publish Studio/CoreFan.Studio.csproj -c Release
-dotnet run --project Checks
-```
-
-发布目录为 `dist`。检查覆盖采样窗口、缺失值、模式及选项映射、恢复 BIOS 入口。可在 macOS 交叉编译，窗口呈现、传感器、风扇、托盘和录屏仍需 Windows 实机验证。
-
-## 功能特点
-- **实时硬件监控**：CPU 温度/占用/功耗/频率、GPU 温度/热点/占用/显存/功耗、物理内存占用、主板多路温度与 最近 60 个采样点的趋势图。
-- **风扇模式与自定义曲线**：
-  - 顶部一键切换：`BIOS 自动` / `静音` / `平衡` / `性能` / `全速` / `自定义`。
-  - 支持多风扇通道独立控制、自定义重命名、选择温控来源（`CPU 温度` / `GPU 温度` / `CPU 与 GPU 最高温`）。
-  - 交互式曲线编辑器：直接拖拽调节点、双击空白处加点、右键删点；支持固定 PWM 滑块、防抖滞后与平滑变速。
-  - **退出安全保护**：退出或关机时自动调用 `SetDefault()` 将所有风扇归还给 BIOS / 显卡默认自动控制。
-- **后台与自启**：支持最小化到系统托盘（右键托盘快速切换模式）、支持通过任务计划程序设置开机静默自启（免 UAC 弹窗）。
-
-## 运行前准备
-1. **安装 PawnIO 官方签名驱动**（替代老旧 WinRing0，避免 Windows Defender 报毒）：
-   以管理员身份打开 PowerShell 运行：
+### 1. 直接运行
+1. **安装 PawnIO 官方微软签名驱动**（用于安全读取底层传感器与控制主板风扇，无 Windows Defender 报毒）：
    ```powershell
    winget install -e --id namazso.PawnIO --accept-package-agreements --accept-source-agreements
    ```
-   或者直接运行 `dist\CoreFan.exe`，点击顶部提示条中的「安装 PawnIO 驱动」。
-2. **启动程序**：直接双击运行 `dist\CoreFan.exe`（会自动请求管理员权限以读取底层传感器并控制主板 PWM）。
+2. 双击根目录下的 **`CoreFan.exe`** 启动（首次管理员启动会自动开启免 UAC 弹窗的开机静默自启，点击右上角 `×` 默认收起到系统托盘，右键托盘图标可彻底退出）。
 
-## 彻底删除奥创中心（Armoury Crate）
-1. 下载并运行华硕官方 [Armoury Crate Uninstall Tool](https://www.asus.com/supportonly/armoury%20crate/helpdesk_download/)（展开全部工具即可看到），运行后重启电脑。
-2. 重启后以**管理员身份**打开 PowerShell 运行本项目的深度残余清理脚本：
+### 2. 从源码编译
+在仓库根目录使用 `.NET 8 SDK` 执行：
+```powershell
+dotnet publish src/CoreFan.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained false -o ./dist
+```
+
+## 附：彻底清理华硕奥创中心（Armoury Crate）残余
+1. 运行华硕官网的 **Armoury Crate Uninstall Tool** 并重启电脑。
+2. 以管理员身份运行本仓库附带的清理脚本：
    ```powershell
-   # 默认连同双向 AI 降噪一并清理，保留 DTS 音效
-   powershell -ExecutionPolicy Bypass -File "C:\Users\Allan\.gemini\antigravity\scratch\CoreFan\scripts\cleanup-armoury-crate-leftovers.ps1"
-
-   # 若连 DTS 音效也要一起删除，加上 -RemoveDts：
-   powershell -ExecutionPolicy Bypass -File "C:\Users\Allan\.gemini\antigravity\scratch\CoreFan\scripts\cleanup-armoury-crate-leftovers.ps1" -RemoveDts
+   powershell -ExecutionPolicy Bypass -File .\scripts\cleanup-armoury-crate-leftovers.ps1
    ```
-3. 下次开机按 `Del` 进入华硕主板 BIOS：`Tool` → `ASUS Armoury Crate` → 将 **Download & Install ARMOURY CRATE app** 设为 **Disabled** 并 `F10` 保存，防止 Windows 以后自动重新下载安装奥创。
+3. 开机按 `Del` 进入主板 BIOS：`Tool` → `ASUS Armoury Crate` → 将 **Download & Install ARMOURY CRATE app** 设为 **Disabled**。

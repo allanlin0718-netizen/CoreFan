@@ -1,6 +1,16 @@
-/Studio/bin/
-/Studio/obj/
-/Studio/*_wpftmp.csproj
-/dist/
-/Checks/bin/
-/Checks/obj/
+# Build outputs inside src/
+/src/bin/
+/src/obj/
+/src/dist/
+/src/*_wpftmp.csproj
+*_wpftmp.csproj
+
+# Debug symbols & IDE state
+*.pdb
+*.user
+*.suo
+.vs/
+.idea/
+
+# Third-party downloaded installers
+/scripts/*.exe
